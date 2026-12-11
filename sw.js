@@ -1,6 +1,6 @@
 // Service worker de Destellos: deja el juego funcionando sin conexión.
 // Si cambiás el juego, subí el número de VERSION para que se actualice en los celus.
-const VERSION = 'destellos-v3';
+const VERSION = 'destellos-v4';
 const FILES = [
   './', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'

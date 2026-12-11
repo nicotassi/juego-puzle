@@ -30,13 +30,16 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); 
   }
   await page.goto(url); await page.waitForTimeout(600);
   ok(await page.locator('.lamp').count() === 9, 'nivel 1 es de 3x3');
+  await page.waitForTimeout(600);
+  ok(await page.locator('.lamp.hint').count() === 1 && await page.evaluate(() => __destellos.state.hintCell) === 4, 'nivel 1: la guía marca sola el centro');
+  ok((await S()).opt === 1, 'nivel 1 se gana con un solo toque');
   if (shots) await page.screenshot({ path: shots + '/01-nivel1.png' });
 
   // tocar una luz invierte ella y sus vecinas
-  let s0 = await S(); await lamp(4).tap(); await page.waitForTimeout(400);
+  let s0 = await S(); await lamp(0).tap(); await page.waitForTimeout(400);
   let s1 = await S();
   const diff = s0.cells.map((v, i) => v !== s1.cells[i] ? i : -1).filter((i) => i >= 0).sort().join(',');
-  ok(diff === '1,3,4,5,7', 'tocar el centro invierte el centro y sus 4 vecinas (' + diff + ')');
+  ok(diff === '0,1,3', 'tocar una esquina invierte la esquina y sus 2 vecinas (' + diff + ')');
   ok(s1.used === 1, 'el toque gasta 1');
   ok((await page.evaluate(() => window.__vib.length)) > 0, 'vibró al tocar');
   await page.locator('#undo').tap(); await page.waitForTimeout(300);
@@ -48,7 +51,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); 
   ok(await page.locator('.lamp.hint').count() === 1, 'la pista marca una luz');
   const hi = await page.evaluate(() => __destellos.state.hintCell); const sol0 = (await S()).sol;
   ok(sol0.includes(hi), 'la pista es parte de la mejor solución');
-  ok(await page.locator('#tipn').innerText() === '1', 'quedan 1 pistas');
+  ok(await page.locator('#tipn').innerText() === '2', 'quedan 2 pistas');
 
   // ganar tocando de verdad
   ok(await solveByTapping(), 'se apagan todas las luces siguiendo la solución');
@@ -78,7 +81,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); 
   await page.locator('#restart').tap(); await page.waitForTimeout(300);
 
   // formas nuevas y niveles grandes
-  for (const lvl of [8, 14, 16, 22, 30]) {
+  for (const lvl of [8, 20, 30, 31, 33, 45]) {
     await page.evaluate((l) => { const d = JSON.parse(localStorage.getItem('destellos.v1')); d.level = l; localStorage.setItem('destellos.v1', JSON.stringify(d)); }, lvl);
     await page.reload(); await page.waitForTimeout(700);
     const n = await page.evaluate(() => __destellos.state.n), shp = await page.evaluate(() => __destellos.state.shape);
