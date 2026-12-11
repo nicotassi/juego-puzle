@@ -45,6 +45,11 @@ body{display:flex;justify-content:center}
 #info{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0;min-height:40px;color:var(--muted);font-weight:600;font-size:15px}
 #moves b{color:var(--ink);font-size:18px}
 #moves.low b{color:var(--accent)}
+#timebar{height:10px;border-radius:6px;background:var(--panel);margin:8px 2px 4px;position:relative;overflow:visible;display:none}
+#timebar.on{display:block}
+#timefill{display:block;height:100%;border-radius:6px;background:var(--left);width:100%;transition:background .3s}
+#timebar.warn #timefill{background:var(--accent)} #timebar.danger #timefill{background:var(--right)}
+#timetxt{position:absolute;right:2px;top:12px;font-size:12px;font-weight:700;color:var(--muted)}
 #stars{display:flex;gap:4px}
 #stars svg{width:22px;height:22px;fill:var(--accent);transition:fill .25s,transform .25s}
 #stars svg.off{fill:#33406a;transform:scale(.85)}
@@ -120,6 +125,7 @@ body{display:flex;justify-content:center}
     <div id="stars" aria-label="Estrellas"></div>
   </div>
 
+  <div id="timebar"><i id="timefill"></i><span id="timetxt"></span></div>
   <div id="stage">
     <div id="board" role="application" aria-label="Tablero"></div>
     <div id="hint">Tocá una flecha para sacarla</div>
@@ -158,7 +164,17 @@ body{display:flex;justify-content:center}
 var DX = [0, 1, 0, -1];
 var DY = [-1, 0, 1, 0];
 var UNDO_MAX = 3;      // deshacer disponibles por nivel
-var MOVE_SLACK = 3;    // movimientos de sobra sobre el mínimo
+// Movimientos de sobra sobre el mínimo: al principio hay margen, después casi nada.
+// Ojo: los toques en fichas bloqueadas TAMBIÉN gastan movimientos.
+function slackFor(level, k) {
+  var f = Math.max(0.15, 0.6 - 0.011 * (level - 1));
+  return Math.max(2, Math.ceil(k * f));
+}
+// Segundos disponibles (0 = sin reloj). Desde el nivel 6 hay cuenta regresiva.
+function timeFor(level, k) {
+  if (level < 6) return 0;
+  return Math.ceil(8 + k * Math.max(1.1, 2.0 - 0.025 * level));
+}
 
 function mulberry32(a) {
   return function () {
@@ -230,7 +246,10 @@ function buildPieces(size, k, rng) {
           cx += DX[p.d]; cy += DY[p.d];
         }
       }
-      score += rng() * 0.9;
+      // los rayos largos tienen más chances de quedar tapados después => más cadenas
+      var len = 0, lx = x + DX[d], ly = y + DY[d];
+      while (lx >= 0 && ly >= 0 && lx < size && ly < size) { len++; lx += DX[d]; ly += DY[d]; }
+      score += len * 0.35 + rng() * 0.9;
       if (score > bestScore) { bestScore = score; best = { x: x, y: y, d: d }; }
     }
     pieces.push({ id: pieces.length, x: best.x, y: best.y, d: best.d });
@@ -260,6 +279,21 @@ function solve(size, pieces) {
   return left === 0 ? order : null;
 }
 
+// Cuántas "rondas" hacen falta: en cada ronda se sacan todas las fichas libres.
+// Más rondas = cadenas de dependencias más largas = nivel más difícil.
+function depthOf(size, pieces) {
+  var occ = new Array(size * size).fill(-1);
+  pieces.forEach(function (p) { occ[p.y * size + p.x] = p.id; });
+  var left = pieces.length, rounds = 0;
+  while (left > 0) {
+    var batch = pieces.filter(function (p) { return occ[p.y * size + p.x] === p.id && firstBlocker(occ, size, p.x, p.y, p.d) === null; });
+    if (!batch.length) return -1;
+    batch.forEach(function (p) { occ[p.y * size + p.x] = -1; });
+    left -= batch.length; rounds++;
+  }
+  return rounds;
+}
+
 function countFree(size, pieces) {
   var occ = new Array(size * size).fill(-1);
   pieces.forEach(function (p) { occ[p.y * size + p.x] = p.id; });
@@ -267,23 +301,30 @@ function countFree(size, pieces) {
 }
 
 // Genera el nivel N. Siempre devuelve lo mismo para el mismo N (semilla fija).
+// Se arman varios candidatos y se queda el más difícil (más rondas, menos fichas libres).
 function generateLevel(level) {
   var prm = levelParams(level);
   var rng = mulberry32((level * 2654435761 + 1013904223) >>> 0);
-  for (var attempt = 0; attempt < 40; attempt++) {
+  var tries = level <= 2 ? 3 : 30, best = null;
+  for (var attempt = 0; attempt < tries + 40; attempt++) {
+    if (best && attempt >= tries) break;
     var pieces = buildPieces(prm.size, prm.k, rng);
-    if (pieces.length < Math.ceil(prm.k * 0.93)) continue;   // que llegue a la cantidad pedida
-    // que no sea regalado: al menos una ficha tapada si hay 4 o más
-    if (pieces.length >= 4 && countFree(prm.size, pieces) === pieces.length) continue;
+    if (pieces.length < Math.ceil(prm.k * 0.93)) continue;
+    var free = countFree(prm.size, pieces);
+    if (pieces.length >= 4 && free === pieces.length) continue;
     var order = solve(prm.size, pieces);
-    if (order) {
-      return {
-        level: level, size: prm.size, pieces: pieces, k: pieces.length,
-        limit: pieces.length + MOVE_SLACK, solution: order
-      };
-    }
+    if (!order) continue;
+    var depth = depthOf(prm.size, pieces);
+    var score = depth * 3 - 6 * free / pieces.length * pieces.length / Math.max(4, prm.size);
+    if (!best || score > best.score) best = { score: score, pieces: pieces, order: order, depth: depth, free: free };
   }
-  throw new Error('No se pudo generar el nivel ' + level);
+  if (!best) throw new Error('No se pudo generar el nivel ' + level);
+  var k = best.pieces.length, slack = slackFor(level, k);
+  return {
+    level: level, size: prm.size, pieces: best.pieces, k: k,
+    limit: k + slack, slack: slack, time: timeFor(level, k),
+    solution: best.order, depth: best.depth, free: best.free
+  };
 }
 /*ENGINE_END*/
 
@@ -402,7 +443,8 @@ function generateLevel(level) {
     state = {
       level: level, spec: spec, n: spec.size,
       occ: new Array(spec.size * spec.size).fill(null),
-      remaining: spec.k, used: 0, errors: 0, undos: 0, history: [], done: false, pieces: []
+      remaining: spec.k, used: 0, errors: 0, undos: 0, history: [], done: false, pieces: [],
+      timeLeft: spec.time, started: false, last: 0
     };
     spec.pieces.forEach(function (p) {
       var piece = { id: p.id, x: p.x, y: p.y, d: p.d, el: null, gone: false, timer: 0 };
@@ -422,6 +464,8 @@ function generateLevel(level) {
     order.forEach(function (p, idx) { makeTile(p, Math.min(idx * 14, 380)); });
     layout();
     $('lvln').textContent = level;
+    $('timebar').classList.toggle('on', spec.time > 0);
+    drawTime();
     var h = $('hint');
     h.classList.toggle('on', level <= 2);
     updateHUD();
@@ -468,17 +512,39 @@ function generateLevel(level) {
   }
 
   // ---------- HUD ----------
-  function penalty() { return state.undos * 2 + state.errors; }
+  // Estrellas: cuántos movimientos se desperdiciaron (toques bloqueados + deshacer)
+  function waste() { return Math.max(0, state.used - (state.spec.k - state.remaining)); }
   function starsFor() {
-    var k = state.spec.k, pen = penalty();
-    if (pen <= Math.ceil(k * 0.2)) return 3;
-    if (pen <= Math.ceil(k * 0.5)) return 2;
+    var w = waste(), sl = state.spec.slack;
+    if (w <= Math.floor(sl * 0.2)) return 3;
+    if (w <= Math.floor(sl * 0.6)) return 2;
     return 1;
   }
+  // ---------- reloj ----------
+  function drawTime() {
+    var sp = state.spec.time;
+    if (!sp) { $('timetxt').textContent = ''; return; }
+    var f = Math.max(0, state.timeLeft / sp), tb = $('timebar');
+    $('timefill').style.width = (f * 100) + '%';
+    $('timetxt').textContent = Math.ceil(state.timeLeft) + ' s';
+    tb.classList.toggle('warn', f < 0.35 && f >= 0.15);
+    tb.classList.toggle('danger', f < 0.15);
+  }
+  var raf = 0;
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (!state || state.done || !state.started || !state.spec.time || document.hidden) { if (state) state.last = now; return; }
+    var dt = Math.min(0.25, (now - (state.last || now)) / 1000); state.last = now;
+    state.timeLeft -= dt;
+    drawTime();
+    if (state.timeLeft <= 0) { state.timeLeft = 0; drawTime(); lose('time'); }
+  }
+  function startClock() { if (!state.started) { state.started = true; state.last = performance.now(); } }
+
   function updateHUD() {
     var left = state.spec.limit - state.used;
     $('movn').textContent = state.used + ' / ' + state.spec.limit;
-    $('moves').classList.toggle('low', left <= state.remaining);
+    $('moves').classList.toggle('low', left <= state.remaining + 1);
     var s = starsFor(), html = '';
     for (var i = 0; i < 3; i++) html += ICON_STAR.replace('<svg', '<svg class="' + (i < s ? '' : 'off') + '"');
     $('stars').innerHTML = html;
@@ -520,13 +586,16 @@ function generateLevel(level) {
     if (state.done || p.gone) return;
     var b = blockerOf(p);
     if (b) {
-      state.errors++;
+      startClock();
+      state.errors++; state.used++;
       nudge(p, Math.max(5, cell * 0.16));
       flashBlocker(b);
       sfxBlock(); vib(28);
       updateHUD();
+      if (state.used >= state.spec.limit) lose('moves');
       return;
     }
+    startClock();
     removePiece(p, true);
     state.history.push(p);
     state.used++;
@@ -535,6 +604,7 @@ function generateLevel(level) {
     $('hint').classList.remove('on');
     updateHUD();
     if (state.remaining === 0) { state.done = true; updateHUD(); setTimeout(win, 420); }
+    else if (state.used >= state.spec.limit) lose('moves');
   }
 
   function removePiece(p, animate) {
@@ -577,6 +647,23 @@ function generateLevel(level) {
     startLevel(state.level);
   }
 
+  // ---------- derrota ----------
+  function lose(why) {
+    if (state.done) return;
+    state.done = true; updateHUD();
+    var lvl = state.level;
+    $('wintitle').textContent = why === 'time' ? '¡Se acabó el tiempo!' : '¡Sin movimientos!';
+    $('winsub').textContent = 'Nivel ' + lvl;
+    $('bigstars').innerHTML = '';
+    $('winstats').textContent = why === 'time' ? 'Buscá rápido las flechas libres.' : 'Cada toque bloqueado gasta un movimiento.';
+    $('streakmsg').textContent = '';
+    $('next').textContent = 'Reintentar ↻';
+    $('next').dataset.mode = 'retry';
+    $('again').style.display = 'none';
+    $('win').classList.add('on');
+    tone(220, .25, 'sawtooth', .18, 110); tone(165, .35, 'sawtooth', .18, 70, .2); vib([80, 50, 80]);
+  }
+
   // ---------- victoria ----------
   function win() {
     var stars = starsFor();
@@ -592,9 +679,10 @@ function generateLevel(level) {
     save();
     paintStreak();
 
+    $('next').textContent = 'Siguiente nivel ▶'; $('next').dataset.mode = ''; $('again').style.display = '';
     $('wintitle').textContent = stars === 3 ? '¡Perfecto!' : (stars === 2 ? '¡Muy bien!' : '¡Nivel superado!');
     $('winsub').textContent = 'Nivel ' + lvl;
-    $('winstats').textContent = state.used + ' movimientos · ' + state.errors + (state.errors === 1 ? ' toque bloqueado' : ' toques bloqueados');
+    $('winstats').textContent = state.used + ' de ' + state.spec.limit + ' movimientos · ' + state.errors + (state.errors === 1 ? ' toque bloqueado' : ' toques bloqueados');
     $('streakmsg').textContent = msg;
     var bs = $('bigstars'), html = '';
     for (var i = 0; i < 3; i++) html += ICON_STAR.replace('<svg', '<svg class="' + (i < stars ? 'on' : '') + '" style="--dl:' + (250 + i * 330) + 'ms"');
@@ -622,7 +710,7 @@ function generateLevel(level) {
   $('undo').addEventListener('click', function () { audio(); undo(); });
   $('restart').addEventListener('click', function () { audio(); restart(); });
   $('mute').addEventListener('click', function () { data.muted = !data.muted; save(); paintMute(); if (!data.muted) { audio(); tone(660, .12, 'triangle', .25); } });
-  $('next').addEventListener('click', function () { audio(); startLevel(state.level + 1); });
+  $('next').addEventListener('click', function () { audio(); startLevel(state.level + ($('next').dataset.mode === 'retry' ? 0 : 1)); });
   $('again').addEventListener('click', function () { audio(); startLevel(state.level); });
   window.addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(layout).observe(stageEl);
@@ -632,6 +720,7 @@ function generateLevel(level) {
   // ---------- arranque ----------
   paintMute(); paintStreak();
   startLevel(data.level);
+  raf = requestAnimationFrame(tick);
 
   // para pruebas automáticas (no afecta al juego)
   window.__flechas = { get state() { return state; }, generateLevel: generateLevel, solve: solve, tap: function (id) { tap(state.pieces[id]); } };

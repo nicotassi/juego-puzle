@@ -31,7 +31,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); 
   const before = await page.evaluate(() => __flechas.state.used);
   await page.locator(`.tile[data-id="${blocked}"]`).tap();
   const st = await page.evaluate(() => ({ used: __flechas.state.used, err: __flechas.state.errors, vib: window.__vib.slice() }));
-  ok(st.used === before && st.err === 1, 'tocar una bloqueada no gasta movimiento (errores=1)');
+  ok(st.used === before + 1 && st.err === 1, 'tocar una bloqueada gasta un movimiento (errores=1)');
   ok(st.vib.length > 0, 'vibró al bloquear');
 
   // resolver un nivel tocando de verdad
@@ -68,13 +68,32 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); 
   await page.locator('#restart').tap(); await page.waitForTimeout(600);
   ok(await page.evaluate(() => __flechas.state.used) === 0 && await page.locator('#undon').innerText() === '3', 'reiniciar deja todo como al principio');
 
+  // perder por movimientos: tocar bloqueadas hasta quedarse sin margen
+  await page.locator('#restart').tap(); await page.waitForTimeout(500);
+  const bl = await page.evaluate(() => { const s = __flechas.state, n = s.n, DX=[0,1,0,-1], DY=[-1,0,1,0]; return s.pieces.find((p) => { let x=p.x,y=p.y; for(;;){x+=DX[p.d];y+=DY[p.d]; if(x<0||y<0||x>=n||y>=n) return false; if(s.occ[y*n+x]) return true;} }).id; });
+  for (let i = 0; i < 12 && await page.locator('#win.on').count() === 0; i++) { await page.locator(`.tile[data-id="${bl}"]`).dispatchEvent('pointerdown', { bubbles: true }); await page.waitForTimeout(30); }
+  ok(await page.locator('#win.on').count() === 1 && (await page.locator('#wintitle').innerText()).includes('Sin movimientos'), 'tocar bloqueadas de más hace perder por movimientos');
+  await page.locator('#next').tap(); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => __flechas.state.used) === 0, 'Reintentar reinicia el nivel');
+
+  // perder por tiempo (nivel 8 tiene reloj)
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('flechas.v1')); d.level = 8; localStorage.setItem('flechas.v1', JSON.stringify(d)); });
+  await page.reload(); await page.waitForTimeout(700);
+  ok(await page.locator('#timebar.on').count() === 1, 'nivel 8 tiene reloj');
+  await page.evaluate(() => { __flechas.state.timeLeft = 0.3; });
+  const lib = await page.evaluate(() => { const s = __flechas.state, n = s.n, DX=[0,1,0,-1], DY=[-1,0,1,0]; return s.pieces.find((p) => { let x=p.x,y=p.y; for(;;){x+=DX[p.d];y+=DY[p.d]; if(x<0||y<0||x>=n||y>=n) return true; if(s.occ[y*n+x]) return false;} }).id; });
+  await page.locator(`.tile[data-id="${lib}"]`).dispatchEvent('pointerdown', { bubbles: true });
+  await page.waitForTimeout(900);
+  ok((await page.locator('#wintitle').innerText()).includes('tiempo'), 'se acaba el tiempo y se pierde');
+  await page.locator('#next').tap(); await page.waitForTimeout(400);
+
   // silencio
   await page.locator('#mute').tap();
   ok((await page.evaluate(() => JSON.parse(localStorage.getItem('flechas.v1')).muted)) === true, 'silenciar se guarda');
   await page.locator('#mute').tap();
 
   // niveles grandes: se ven bien y se pueden ganar
-  for (const lvl of [12, 40, 70]) {
+  for (const lvl of [3, 12, 40, 70]) {
     await page.evaluate((l) => { const d = JSON.parse(localStorage.getItem('flechas.v1')); d.level = l; localStorage.setItem('flechas.v1', JSON.stringify(d)); }, lvl);
     await page.reload(); await page.waitForTimeout(900);
     const n = await page.evaluate(() => __flechas.state.n);

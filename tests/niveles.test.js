@@ -41,13 +41,13 @@ for (let lvl = 1; lvl <= N; lvl++) {
   const key = a.size + 'x' + a.size;
   (stats[key] = stats[key] || { niveles: 0, min: 1e9, max: 0, libres: 0 });
   const s = stats[key]; s.niveles++; s.min = Math.min(s.min, a.k); s.max = Math.max(s.max, a.k);
-  s.libres += E.countFree(a.size, a.pieces) / a.k;
+  s.libres += E.countFree(a.size, a.pieces) / a.k; s.prof = (s.prof||0) + a.depth;
 }
 const ms = Date.now() - t0;
 console.log(`Probados ${N} niveles en ${ms} ms (${(ms / N).toFixed(1)} ms por nivel)`);
 Object.keys(stats).forEach((k) => {
   const s = stats[k];
-  console.log(`  ${k}: ${s.niveles} niveles, fichas ${s.min}–${s.max}, ${(100 * s.libres / s.niveles).toFixed(0)}% libres al arrancar en promedio`);
+  console.log(`  ${k}: ${s.niveles} niveles, fichas ${s.min}–${s.max}, ${(100 * s.libres / s.niveles).toFixed(0)}% libres al arrancar, ${(s.prof / s.niveles).toFixed(1)} rondas de profundidad`);
 });
 const p1 = E.levelParams(1), p8 = E.levelParams(60);
 console.log('Nivel 1 :', p1.size + 'x' + p1.size, p1.k, 'fichas');
