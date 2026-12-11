@@ -2,23 +2,22 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Flechas</title>
+<title>Destellos</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0e1424">
-<meta name="description" content="Flechas: un juego de puzzle para tocar y vaciar la grilla.">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Destellos: apagá todas las luces con la menor cantidad de toques.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Flechas">
+<meta name="apple-mobile-web-app-title" content="Destellos">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
-  --bg:#0e1424; --panel:#172039; --panel2:#1f2a4a; --ink:#eef2ff; --muted:#8b97b8;
-  --accent:#ffd166; --accent-ink:#2a1d00;
-  --up:#4cc9f0; --right:#ff8fa3; --down:#b197fc; --left:#5eead4;
-  --dark:#0e1424;
+  --bg:#0b1020; --panel:#151c36; --panel2:#1e2850; --ink:#eef2ff; --muted:#8b97b8;
+  --amber:#ffd166; --amber2:#ff9f43; --mint:#5eead4; --coral:#ff8fa3;
+  --off:#232d55; --off2:#1a2245; --dark:#2a1d00;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
@@ -30,83 +29,73 @@ body{display:flex;justify-content:center}
 
 /* ---------- barra de arriba ---------- */
 #top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
-.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;
-  padding:0 14px;height:44px;font-weight:700;font-size:17px;white-space:nowrap}
-#lvl{flex:1;justify-content:center;font-size:20px;letter-spacing:.3px;background:transparent}
-#lvl small{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.chip{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;padding:0 14px;height:44px;font-weight:700;font-size:17px;white-space:nowrap}
+#lvl{flex:1;justify-content:center;font-size:20px;background:transparent}
 #lvlbox{text-align:center;line-height:1.1}
+#lvlbox small{display:block;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
 #streak.cold{opacity:.5}
-.iconbtn{width:44px;height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.iconbtn{width:44px;height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .iconbtn:active{transform:scale(.94)}
 .iconbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- info ---------- */
-#info{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0;min-height:40px;color:var(--muted);font-weight:600;font-size:15px}
+#info{display:flex;align-items:center;justify-content:space-between;padding:8px 6px 0;min-height:44px;color:var(--muted);font-weight:600;font-size:15px;gap:10px}
 #moves b{color:var(--ink);font-size:18px}
-#moves.low b{color:var(--accent)}
-#timebar{height:10px;border-radius:6px;background:var(--panel);margin:8px 2px 4px;position:relative;overflow:visible;display:none}
-#timebar.on{display:block}
-#timefill{display:block;height:100%;border-radius:6px;background:var(--left);width:100%;transition:background .3s}
-#timebar.warn #timefill{background:var(--accent)} #timebar.danger #timefill{background:var(--right)}
-#timetxt{position:absolute;right:2px;top:12px;font-size:12px;font-weight:700;color:var(--muted)}
-#stars{display:flex;gap:4px}
-#stars svg{width:22px;height:22px;fill:var(--accent);transition:fill .25s,transform .25s}
+#moves.low b{color:var(--amber)}
+#shape{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.1;text-align:right}
+#shapeico{display:grid;grid-template-columns:repeat(3,9px);gap:2px}
+#shapeico i{width:9px;height:9px;border-radius:3px;background:var(--off)}
+#shapeico i.on{background:var(--amber)}
+#shapeico i.c{outline:2px solid var(--mint);outline-offset:1px}
+#stars{display:flex;gap:3px}
+#stars svg{width:22px;height:22px;fill:var(--amber);transition:fill .25s,transform .25s}
 #stars svg.off{fill:#33406a;transform:scale(.85)}
 
 /* ---------- tablero ---------- */
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-#board{position:relative;background:var(--panel);border-radius:22px;overflow:hidden;
-  box-shadow:0 10px 40px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.04);touch-action:manipulation}
-.slot{position:absolute;border-radius:12px;background:rgba(255,255,255,.035);pointer-events:none}
-.tile{position:absolute;left:0;top:0;border-radius:12px;display:flex;align-items:center;justify-content:center;
-  cursor:pointer;will-change:transform;
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.25)}
-.tile svg{width:62%;height:62%;fill:var(--dark);pointer-events:none}
-.tile.d0{background:var(--up)} .tile.d1{background:var(--right)}
-.tile.d2{background:var(--down)} .tile.d3{background:var(--left)}
-.tile.d0 svg{transform:rotate(0deg)} .tile.d1 svg{transform:rotate(90deg)}
-.tile.d2 svg{transform:rotate(180deg)} .tile.d3 svg{transform:rotate(270deg)}
-.tile.pop{animation:pop .32s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes pop{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
-#hint{position:absolute;left:0;right:0;bottom:-2px;text-align:center;color:var(--muted);font-weight:600;font-size:15px;
-  opacity:0;transition:opacity .4s;pointer-events:none}
-#hint.on{opacity:1}
+#board{background:var(--panel);border-radius:24px;display:grid;box-shadow:0 10px 40px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.04);touch-action:manipulation}
+.lamp{border-radius:30%;background:radial-gradient(circle at 35% 30%, var(--off) 0%, var(--off2) 100%);
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);cursor:pointer;position:relative;
+  transition:background .16s, box-shadow .16s}
+.lamp.on{background:radial-gradient(circle at 35% 30%, #fff3c4 0%, var(--amber) 38%, var(--amber2) 100%);
+  box-shadow:inset 0 -4px 0 rgba(160,70,0,.35), 0 0 22px rgba(255,190,80,.55)}
+.lamp.hint::after{content:"";position:absolute;inset:-4px;border-radius:34%;border:3px solid var(--mint);animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.25;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+.lamp.cele{animation:cele .7s ease-out both;animation-delay:var(--dl)}
+@keyframes cele{0%{background:var(--off);box-shadow:none;transform:scale(1)}40%{background:var(--mint);box-shadow:0 0 26px rgba(94,234,212,.8);transform:scale(1.12)}100%{background:var(--mint);box-shadow:0 0 14px rgba(94,234,212,.4);transform:scale(1)}}
+#hint{position:absolute;left:0;right:0;bottom:-2px;text-align:center;color:var(--muted);font-weight:600;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;padding:0 8px}
+#hint.on{opacity:1} #hint.warn{color:var(--coral)}
 
-/* ---------- botones de abajo ---------- */
-#bottom{display:flex;gap:12px;padding-top:12px}
-.big{flex:1;height:60px;border:0;border-radius:18px;background:var(--panel2);color:var(--ink);font-size:18px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+/* ---------- botones ---------- */
+#bottom{display:flex;gap:10px;padding-top:12px}
+.big{flex:1;height:60px;border:0;border-radius:18px;background:var(--panel2);color:var(--ink);font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);padding:0 6px}
 .big:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .big:disabled{opacity:.4;cursor:default}
-.big svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.badge{background:var(--accent);color:var(--accent-ink);border-radius:10px;min-width:24px;height:24px;padding:0 6px;
-  display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.big.attn{animation:attn .6s ease-in-out infinite alternate;background:#5a2840}
+@keyframes attn{from{transform:scale(1)}to{transform:scale(1.04)}}
+.big svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.badge{background:var(--amber);color:var(--dark);border-radius:10px;min-width:22px;height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
 
-/* ---------- victoria ---------- */
-#win{position:fixed;inset:0;background:rgba(8,12,24,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+/* ---------- cartel final ---------- */
+#win{position:fixed;inset:0;background:rgba(6,9,20,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
 #win.on{display:flex;animation:fade .25s both}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.card{width:100%;max-width:380px;background:var(--panel);border-radius:28px;padding:28px 22px 22px;text-align:center;
-  box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rise .4s cubic-bezier(.2,1.2,.4,1) both}
+.card{width:100%;max-width:380px;background:var(--panel);border-radius:28px;padding:28px 22px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rise .4s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes rise{from{transform:translateY(40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 .card h2{margin:0 0 4px;font-size:30px}
 .card p{margin:0;color:var(--muted);font-weight:600}
-#bigstars{display:flex;justify-content:center;gap:10px;margin:22px 0 18px}
+#bigstars{display:flex;justify-content:center;gap:10px;margin:22px 0 18px;min-height:20px}
 #bigstars svg{width:68px;height:68px;fill:#2b3764;transform:scale(.6)}
-#bigstars svg.on{fill:var(--accent);animation:starin .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--dl)}
+#bigstars svg.on{fill:var(--amber);animation:starin .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--dl)}
 @keyframes starin{0%{transform:scale(.2) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
 #bigstars svg:nth-child(2){margin-top:-12px}
-.next{width:100%;height:68px;border:0;border-radius:20px;background:var(--accent);color:var(--accent-ink);font-size:22px;font-weight:800;
-  cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);margin-top:22px}
+.next{width:100%;height:68px;border:0;border-radius:20px;background:var(--amber);color:var(--dark);font-size:22px;font-weight:800;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);margin-top:22px}
 .next:active{transform:translateY(2px)}
 .again{margin-top:12px;background:none;border:0;color:var(--muted);font-size:16px;font-weight:700;padding:12px;cursor:pointer}
-#streakmsg{margin-top:14px;color:var(--accent);font-weight:700;min-height:22px}
-
-@media (min-width:700px){ .big{height:64px} }
-@media (max-height:620px){ .big{height:50px} #top{min-height:46px} }
-@media (prefers-reduced-motion:reduce){ .tile.pop{animation:none} }
+#streakmsg{margin-top:14px;color:var(--amber);font-weight:700;min-height:22px}
+@media (max-height:620px){ .big{height:50px} }
+@media (prefers-reduced-motion:reduce){ .lamp.cele{animation:none;background:var(--mint)} }
 </style>
 </head>
 <body>
@@ -121,14 +110,14 @@ body{display:flex;justify-content:center}
   </div>
 
   <div id="info">
-    <div id="moves">Movimientos <b id="movn">0 / 0</b></div>
+    <div id="moves">Toques <b id="movn">0 / 0</b></div>
+    <div id="shape"><span>Cada toque<br>cambia</span><div id="shapeico"></div></div>
     <div id="stars" aria-label="Estrellas"></div>
   </div>
 
-  <div id="timebar"><i id="timefill"></i><span id="timetxt"></span></div>
   <div id="stage">
-    <div id="board" role="application" aria-label="Tablero"></div>
-    <div id="hint">Tocá una flecha para sacarla</div>
+    <div id="board" role="application" aria-label="Tablero de luces"></div>
+    <div id="hint"></div>
   </div>
 
   <div id="bottom">
@@ -136,16 +125,19 @@ body{display:flex;justify-content:center}
       <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
       Deshacer <span class="badge" id="undon">3</span>
     </button>
+    <button class="big" id="tip" aria-label="Pista">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+      Pista <span class="badge" id="tipn">2</span>
+    </button>
     <button class="big" id="restart" aria-label="Reiniciar nivel">
       <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-      Reiniciar
     </button>
   </div>
 </div>
 
 <div id="win" role="dialog" aria-modal="true">
   <div class="card">
-    <h2 id="wintitle">¡Nivel superado!</h2>
+    <h2 id="wintitle"></h2>
     <p id="winsub"></p>
     <div id="bigstars"></div>
     <p id="winstats"></p>
@@ -159,22 +151,20 @@ body{display:flex;justify-content:center}
 /*ENGINE_START*/
 /* ============================================================
    MOTOR DE NIVELES (sin pantalla, se puede probar con Node)
-   Direcciones: 0 = arriba, 1 = derecha, 2 = abajo, 3 = izquierda
+   Una grilla de luces (0 = apagada, 1 = prendida). Al tocar una casilla se
+   invierten las casillas de su "forma". Objetivo: apagarlas todas.
    ============================================================ */
-var DX = [0, 1, 0, -1];
-var DY = [-1, 0, 1, 0];
-var UNDO_MAX = 3;      // deshacer disponibles por nivel
-// Movimientos de sobra sobre el mínimo: al principio hay margen, después casi nada.
-// Ojo: los toques en fichas bloqueadas TAMBIÉN gastan movimientos.
-function slackFor(level, k) {
-  var f = Math.max(0.15, 0.6 - 0.011 * (level - 1));
-  return Math.max(2, Math.ceil(k * f));
-}
-// Segundos disponibles (0 = sin reloj). Desde el nivel 6 hay cuenta regresiva.
-function timeFor(level, k) {
-  if (level < 6) return 0;
-  return Math.ceil(8 + k * Math.max(1.1, 2.0 - 0.025 * level));
-}
+var UNDO_MAX = 3;
+var HINT_MAX = 2;
+
+var SHAPES = {
+  plus: [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]],
+  x:    [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+  sq:   [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+  ring: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]
+};
+var SHAPE_NAMES = { plus: 'ella y sus 4 vecinas', x: 'ella y sus 4 diagonales', sq: 'ella y sus 8 vecinas', ring: 'sus 8 vecinas (no ella)' };
+var SHAPE_CYCLE = ['plus', 'x', 'plus', 'sq', 'plus', 'ring', 'x', 'plus'];
 
 function mulberry32(a) {
   return function () {
@@ -185,146 +175,102 @@ function mulberry32(a) {
   };
 }
 
-// Tamaño de grilla y cantidad de fichas según el número de nivel.
+// Casillas que se invierten al tocar la casilla i.
+function effectOf(n, shape, i) {
+  var x = i % n, y = (i / n) | 0, out = [];
+  SHAPES[shape].forEach(function (o) {
+    var cx = x + o[0], cy = y + o[1];
+    if (cx >= 0 && cy >= 0 && cx < n && cy < n) out.push(cy * n + cx);
+  });
+  return out;
+}
+
+// Resuelve "state" con la menor cantidad posible de toques (álgebra sobre 0/1).
+// Devuelve { taps: [casillas], opt: cantidad } o null si no tiene solución.
+function solveMin(n, shape, state) {
+  var N = n * n, rows = [], r, c, j;
+  for (r = 0; r < N; r++) { rows.push(new Uint8Array(N + 1)); rows[r][N] = state[r] ? 1 : 0; }
+  for (c = 0; c < N; c++) effectOf(n, shape, c).forEach(function (t) { rows[t][c] = 1; });
+  var pivCol = [], row = 0;
+  for (c = 0; c < N && row < N; c++) {
+    var p = -1;
+    for (r = row; r < N; r++) if (rows[r][c]) { p = r; break; }
+    if (p < 0) continue;
+    var tmp = rows[p]; rows[p] = rows[row]; rows[row] = tmp;
+    for (r = 0; r < N; r++) if (r !== row && rows[r][c]) for (j = c; j <= N; j++) rows[r][j] ^= rows[row][j];
+    pivCol.push(c); row++;
+  }
+  for (r = row; r < N; r++) if (rows[r][N]) return null;       // contradicción: sin solución
+  var isPiv = {}; pivCol.forEach(function (pc) { isPiv[pc] = true; });
+  var free = []; for (c = 0; c < N; c++) if (!isPiv[c]) free.push(c);
+  var base = new Uint8Array(N);
+  pivCol.forEach(function (pc, ri) { base[pc] = rows[ri][N]; });
+  var basis = free.map(function (f) {
+    var v = new Uint8Array(N); v[f] = 1;
+    pivCol.forEach(function (pc, ri) { v[pc] = rows[ri][f]; });
+    return v;
+  });
+  var k = basis.length, best = null, bestW = 1e9, combos = k <= 14 ? (1 << k) : 16384;
+  for (var m = 0; m < combos; m++) {
+    var cur = Uint8Array.from(base);
+    for (var b = 0; b < k; b++) if (m & (1 << b)) for (j = 0; j < N; j++) cur[j] ^= basis[b][j];
+    var w = 0; for (j = 0; j < N; j++) w += cur[j];
+    if (w < bestW) { bestW = w; best = cur; }
+  }
+  var taps = []; for (j = 0; j < N; j++) if (best[j]) taps.push(j);
+  return { taps: taps, opt: taps.length, nullity: k };
+}
+
+function applyTap(n, shape, state, i) {
+  effectOf(n, shape, i).forEach(function (t) { state[t] ^= 1; });
+}
+
+// Tamaño, forma y dificultad según el número de nivel.
 function levelParams(level) {
-  var band = Math.floor((level - 1) / 7);
-  var step = (level - 1) % 7;
-  var size = Math.min(8, 3 + band);
-  var density;
-  if (size < 8) density = 0.45 + 0.07 * step;               // 0.45 → 0.87 en cada tamaño
-  else density = Math.min(0.94, 0.72 + 0.012 * (level - 36)); // 8x8 cada vez más lleno
-  var k = Math.max(3, Math.round(density * size * size));
-  return { size: size, k: k, density: density };
+  var bands = [[3, 1, 4], [4, 5, 10], [5, 11, 17], [6, 18, 25], [7, 26, 40]];
+  var size = 7, lo = 26, hi = 40;
+  for (var i = 0; i < bands.length; i++) if (level <= bands[i][2]) { size = bands[i][0]; lo = bands[i][1]; hi = bands[i][2]; break; }
+  var frac = Math.max(0, Math.min(1, (level - lo) / Math.max(1, hi - lo)));
+  var N = size * size, m;
+  if (size === 3) m = level <= 2 ? 2 : 3;
+  else m = Math.round(N * (0.2 + 0.14 * frac));
+  if (level > 40) m = Math.round(N * (0.34 + Math.min(0.06, (level - 40) * 0.0015)));
+  m = Math.max(2, Math.min(m, Math.floor(N * 0.42)));
+  var shape = level < 11 ? 'plus' : SHAPE_CYCLE[(level - 11) % SHAPE_CYCLE.length];
+  return { size: size, m: m, shape: shape };
 }
 
-// ¿El camino desde (x,y) hacia la dirección d hasta el borde está libre?
-// Devuelve null si está libre, o el índice de la ficha que bloquea.
-function firstBlocker(occ, size, x, y, d) {
-  var cx = x + DX[d], cy = y + DY[d];
-  while (cx >= 0 && cy >= 0 && cx < size && cy < size) {
-    var o = occ[cy * size + cx];
-    if (o !== null && o !== undefined && o >= 0) return o;
-    cx += DX[d]; cy += DY[d];
-  }
-  return null;
+// Estrellas según los toques totales usados respecto del mínimo.
+function starsFor(total, opt, slack) {
+  if (total <= opt + Math.floor(slack * 0.25)) return 3;
+  if (total <= opt + Math.floor(slack * 0.6)) return 2;
+  return 1;
 }
 
-// Construye el nivel "al revés": cada ficha nueva se coloca de modo que su camino
-// al borde esté libre de las fichas que ya estaban. Entonces, sacándolas en el
-// orden inverso al de colocación, siempre se puede vaciar la grilla.
-function buildPieces(size, k, rng) {
-  var occ = new Array(size * size).fill(-1);
-  var pieces = [];
-  var total = size * size;
-  for (var i = 0; i < k; i++) {
-    // opciones válidas por casilla (casillas "urgentes" = con pocas salidas posibles)
-    var cells = [], minV = 5;
-    for (var c = 0; c < total; c++) {
-      if (occ[c] >= 0) continue;
-      var dirs = [];
-      for (var d0 = 0; d0 < 4; d0++)
-        if (firstBlocker(occ, size, c % size, (c / size) | 0, d0) === null) dirs.push(d0);
-      if (!dirs.length) continue;
-      cells.push({ c: c, dirs: dirs });
-      if (dirs.length < minV) minV = dirs.length;
-    }
-    if (!cells.length) break;
-    var cand = [];
-    var urgent = rng() < 0.75;              // casi siempre rellenar primero lo más apretado
-    cells.forEach(function (o) { if (!urgent || o.dirs.length <= minV) cand.push(o); });
-    var best = null, bestScore = -1;
-    for (var t = 0; t < 8; t++) {
-      var o = cand[Math.floor(rng() * cand.length)];
-      var d = o.dirs[Math.floor(rng() * o.dirs.length)];
-      var x = o.c % size, y = (o.c / size) | 0;
-      // puntaje: cuántas fichas ya puestas pasan a quedar tapadas por ésta
-      var score = 0;
-      for (var j = 0; j < pieces.length; j++) {
-        var p = pieces[j], cx = p.x + DX[p.d], cy = p.y + DY[p.d];
-        while (cx >= 0 && cy >= 0 && cx < size && cy < size) {
-          if (cx === x && cy === y) { score++; break; }
-          cx += DX[p.d]; cy += DY[p.d];
-        }
-      }
-      // los rayos largos tienen más chances de quedar tapados después => más cadenas
-      var len = 0, lx = x + DX[d], ly = y + DY[d];
-      while (lx >= 0 && ly >= 0 && lx < size && ly < size) { len++; lx += DX[d]; ly += DY[d]; }
-      score += len * 0.35 + rng() * 0.9;
-      if (score > bestScore) { bestScore = score; best = { x: x, y: y, d: d }; }
-    }
-    pieces.push({ id: pieces.length, x: best.x, y: best.y, d: best.d });
-    occ[best.y * size + best.x] = pieces.length - 1;
-  }
-  return pieces;
-}
-
-// Resuelve el nivel con un solver independiente: saca fichas libres hasta que no
-// quede ninguna. Como sacar una ficha nunca tapa a otra, el orden no importa:
-// si este solver vacía la grilla, el nivel tiene solución. Devuelve el orden o null.
-function solve(size, pieces) {
-  var occ = new Array(size * size).fill(-1);
-  pieces.forEach(function (p) { occ[p.y * size + p.x] = p.id; });
-  var left = pieces.length, order = [], progress = true;
-  var gone = {};
-  while (left > 0 && progress) {
-    progress = false;
-    for (var i = 0; i < pieces.length; i++) {
-      var p = pieces[i];
-      if (gone[p.id]) continue;
-      if (firstBlocker(occ, size, p.x, p.y, p.d) === null) {
-        occ[p.y * size + p.x] = -1; gone[p.id] = true; order.push(p.id); left--; progress = true;
-      }
-    }
-  }
-  return left === 0 ? order : null;
-}
-
-// Cuántas "rondas" hacen falta: en cada ronda se sacan todas las fichas libres.
-// Más rondas = cadenas de dependencias más largas = nivel más difícil.
-function depthOf(size, pieces) {
-  var occ = new Array(size * size).fill(-1);
-  pieces.forEach(function (p) { occ[p.y * size + p.x] = p.id; });
-  var left = pieces.length, rounds = 0;
-  while (left > 0) {
-    var batch = pieces.filter(function (p) { return occ[p.y * size + p.x] === p.id && firstBlocker(occ, size, p.x, p.y, p.d) === null; });
-    if (!batch.length) return -1;
-    batch.forEach(function (p) { occ[p.y * size + p.x] = -1; });
-    left -= batch.length; rounds++;
-  }
-  return rounds;
-}
-
-function countFree(size, pieces) {
-  var occ = new Array(size * size).fill(-1);
-  pieces.forEach(function (p) { occ[p.y * size + p.x] = p.id; });
-  return pieces.filter(function (p) { return firstBlocker(occ, size, p.x, p.y, p.d) === null; }).length;
-}
-
-// Genera el nivel N. Siempre devuelve lo mismo para el mismo N (semilla fija).
-// Se arman varios candidatos y se queda el más difícil (más rondas, menos fichas libres).
+// Genera el nivel N. Siempre igual para el mismo N (semilla fija).
+// Se arma "al revés": se parte de todo apagado y se aplican toques al azar, así
+// que siempre tiene solución. Después se calcula el mínimo exacto de toques.
 function generateLevel(level) {
-  var prm = levelParams(level);
+  var prm = levelParams(level), n = prm.size, N = n * n;
   var rng = mulberry32((level * 2654435761 + 1013904223) >>> 0);
-  var tries = level <= 2 ? 3 : 30, best = null;
-  for (var attempt = 0; attempt < tries + 40; attempt++) {
-    if (best && attempt >= tries) break;
-    var pieces = buildPieces(prm.size, prm.k, rng);
-    if (pieces.length < Math.ceil(prm.k * 0.93)) continue;
-    var free = countFree(prm.size, pieces);
-    if (pieces.length >= 4 && free === pieces.length) continue;
-    var order = solve(prm.size, pieces);
-    if (!order) continue;
-    var depth = depthOf(prm.size, pieces);
-    var score = depth * 3 - 6 * free / pieces.length * pieces.length / Math.max(4, prm.size);
-    if (!best || score > best.score) best = { score: score, pieces: pieces, order: order, depth: depth, free: free };
+  var best = null;
+  for (var attempt = 0; attempt < 80; attempt++) {
+    var cells = []; for (var i = 0; i < N; i++) cells.push(i);
+    for (var s = N - 1; s > 0; s--) { var q = Math.floor(rng() * (s + 1)), t = cells[s]; cells[s] = cells[q]; cells[q] = t; }
+    var state = new Array(N).fill(0);
+    for (var k = 0; k < prm.m; k++) applyTap(n, prm.shape, state, cells[k]);
+    var lit = state.reduce(function (a, b) { return a + b; }, 0);
+    if (lit < 2) continue;
+    var sol = solveMin(n, prm.shape, state);
+    if (!sol) continue;                                  // (no pasa nunca, por construcción)
+    var cand = { state: state, sol: sol, lit: lit };
+    if (!best || sol.opt > best.sol.opt) best = cand;
+    if (sol.opt >= Math.max(2, Math.ceil(prm.m * 0.75))) { best = cand; break; }
   }
   if (!best) throw new Error('No se pudo generar el nivel ' + level);
-  var k = best.pieces.length, slack = slackFor(level, k);
-  return {
-    level: level, size: prm.size, pieces: best.pieces, k: k,
-    limit: k + slack, slack: slack, time: timeFor(level, k),
-    solution: best.order, depth: best.depth, free: best.free
-  };
+  var opt = best.sol.opt;
+  var slack = Math.ceil(opt * Math.max(0.25, 0.8 - 0.015 * level)) + 1;
+  return { level: level, size: n, shape: prm.shape, state: best.state, opt: opt, slack: slack, limit: opt + slack, solution: best.sol.taps, lit: best.lit };
 }
 /*ENGINE_END*/
 
@@ -337,39 +283,26 @@ function generateLevel(level) {
   // ---------- guardado seguro ----------
   var memStore = {};
   function load() {
-    try {
-      var raw = localStorage.getItem('flechas.v1');
-      if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') return o; }
-    } catch (e) { /* sin almacenamiento */ }
+    try { var raw = localStorage.getItem('destellos.v1'); if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') return o; } } catch (e) {}
     return memStore.data || {};
   }
-  function save() {
-    memStore.data = data;
-    try { localStorage.setItem('flechas.v1', JSON.stringify(data)); } catch (e) { /* ignorar */ }
-  }
+  function save() { memStore.data = data; try { localStorage.setItem('destellos.v1', JSON.stringify(data)); } catch (e) {} }
   var data = load();
   if (typeof data.level !== 'number' || data.level < 1) data.level = 1;
   if (typeof data.streak !== 'number') data.streak = 0;
   if (!data.best || typeof data.best !== 'object') data.best = {};
   if (typeof data.muted !== 'boolean') data.muted = false;
+  if (!data.seen || typeof data.seen !== 'object') data.seen = {};
 
-  function dayKey(date) {
-    var d = date || new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function dayKey(date) { var d = date || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function yesterdayKey() { var d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); }
-  function currentStreak() {
-    if (data.lastDay === dayKey() || data.lastDay === yesterdayKey()) return data.streak;
-    return 0;
-  }
+  function currentStreak() { return (data.lastDay === dayKey() || data.lastDay === yesterdayKey()) ? data.streak : 0; }
 
-  // ---------- elementos ----------
   var $ = function (id) { return document.getElementById(id); };
   var boardEl = $('board'), stageEl = $('stage');
-  var ICON_ARROW = '<svg viewBox="0 0 24 24"><path d="M12 3 3.5 12.5h5.6V21h5.8v-8.5h5.6z" stroke="#0e1424" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   var ICON_STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" stroke-linejoin="round" stroke="currentColor" stroke-width="1"/></svg>';
-  var ICON_SOUND_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-  var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>';
+  var ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5"/><path d="M22 9.5l-5 5"/></svg>';
 
   // ---------- sonido ----------
   var ac = null, master = null;
@@ -377,8 +310,7 @@ function generateLevel(level) {
     if (data.muted) return null;
     if (!ac) {
       try {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
+        var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
         ac = new C(); master = ac.createGain(); master.gain.value = 0.45; master.connect(ac.destination);
       } catch (e) { ac = null; return null; }
     }
@@ -388,348 +320,231 @@ function generateLevel(level) {
   function tone(freq, dur, type, vol, slideTo, delay) {
     var a = audio(); if (!a) return;
     try {
-      var t0 = a.currentTime + (delay || 0);
-      var o = a.createOscillator(), g = a.createGain();
-      o.type = type || 'sine';
-      o.frequency.setValueAtTime(freq, t0);
+      var t0 = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
       if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol || 0.3, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g); g.connect(master);
-      o.start(t0); o.stop(t0 + dur + 0.03);
-    } catch (e) { /* ignorar */ }
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.3, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
   }
   var PENTA = [0, 2, 4, 7, 9];
-  function noteHz(i) { // escala pentatónica que va subiendo con la racha de toques
-    var oct = Math.min(2, Math.floor(i / 5));
-    var semis = PENTA[i % 5] + 12 * oct;
-    return 523.25 * Math.pow(2, semis / 12);
-  }
-  var combo = 0, comboTimer = 0;
-  function sfxExit() {
-    var f = noteHz(combo);
-    tone(f, 0.16, 'triangle', 0.32, f * 1.5);
-    tone(f * 2, 0.08, 'sine', 0.1, null, 0.02);
-    combo++; clearTimeout(comboTimer); comboTimer = setTimeout(function () { combo = 0; }, 1400);
-  }
-  function sfxBlock() {
-    tone(150, 0.14, 'square', 0.16, 90);
-    combo = 0;
+  function noteHz(i) { return 523.25 * Math.pow(2, (PENTA[((i % 5) + 5) % 5] + 12 * Math.min(2, Math.floor(i / 5))) / 12); }
+  function sfxTap(litNow) { // cuantas menos luces quedan, más agudo
+    var f = noteHz(Math.max(0, 8 - litNow));
+    tone(f, 0.16, 'triangle', 0.3, f * 1.25); tone(f * 2, 0.07, 'sine', 0.08, null, 0.03);
   }
   function sfxUndo() { tone(660, 0.12, 'sine', 0.22, 330); }
-  function sfxStar(i) { tone(noteHz(i * 2 + 2), 0.3, 'triangle', 0.3, null); tone(noteHz(i * 2 + 2) * 2, 0.2, 'sine', 0.1); }
-  function sfxWin() {
-    [0, 2, 4, 7, 9].forEach(function (n, i) { tone(523.25 * Math.pow(2, n / 12), 0.28, 'triangle', 0.28, null, i * 0.07); });
-  }
+  function sfxHint() { tone(880, 0.1, 'sine', 0.2); tone(1320, 0.14, 'sine', 0.16, null, 0.08); }
+  function sfxStar(i) { tone(noteHz(i * 2 + 2), 0.3, 'triangle', 0.3); tone(noteHz(i * 2 + 2) * 2, 0.2, 'sine', 0.1); }
+  function sfxWin() { [0, 2, 4, 7, 9, 12].forEach(function (n, i) { tone(523.25 * Math.pow(2, n / 12), 0.28, 'triangle', 0.26, null, i * 0.07); }); }
+  function sfxLose() { tone(220, .25, 'sawtooth', .16, 110); tone(165, .35, 'sawtooth', .16, 70, .2); }
   function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function paintMute() { $('mute').innerHTML = data.muted ? ICON_OFF : ICON_ON; $('mute').setAttribute('aria-label', data.muted ? 'Activar sonido' : 'Silenciar'); }
 
-  function paintMute() {
-    $('mute').innerHTML = data.muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
-    $('mute').setAttribute('aria-label', data.muted ? 'Activar sonido' : 'Silenciar');
-  }
-
-  // ---------- estado del nivel ----------
-  var state = null;
-  var cell = 40, gap = 6, pad = 8, boardPx = 300;
-  var specCache = {};
-  function getSpec(level) {
-    if (!specCache[level]) specCache[level] = generateLevel(level);
-    return specCache[level];
-  }
+  // ---------- estado ----------
+  var state = null, specCache = {}, timers = [];
+  function getSpec(l) { if (!specCache[l]) specCache[l] = generateLevel(l); return specCache[l]; }
+  function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
   function startLevel(level) {
+    clearTimers();
     var spec = getSpec(level);
-    state = {
-      level: level, spec: spec, n: spec.size,
-      occ: new Array(spec.size * spec.size).fill(null),
-      remaining: spec.k, used: 0, errors: 0, undos: 0, history: [], done: false, pieces: [],
-      timeLeft: spec.time, started: false, last: 0
-    };
-    spec.pieces.forEach(function (p) {
-      var piece = { id: p.id, x: p.x, y: p.y, d: p.d, el: null, gone: false, timer: 0 };
-      state.pieces.push(piece);
-      state.occ[p.y * spec.size + p.x] = piece;
-    });
-    boardEl.innerHTML = '';
+    state = { level: level, spec: spec, n: spec.size, shape: spec.shape, cells: spec.state.slice(), used: 0, undos: 0, hints: 0,
+              history: [], done: false, hintCell: -1, lamps: [] };
     $('win').classList.remove('on');
-    layout();
-    // fondo de casillas
-    for (var i = 0; i < spec.size * spec.size; i++) {
-      var s = document.createElement('div'); s.className = 'slot'; s.dataset.i = i; boardEl.appendChild(s);
-    }
-    positionSlots();
-    // fichas con entrada escalonada
-    var order = state.pieces.slice().sort(function (a, b) { return (a.y + a.x) - (b.y + b.x); });
-    order.forEach(function (p, idx) { makeTile(p, Math.min(idx * 14, 380)); });
-    layout();
+    buildBoard();
     $('lvln').textContent = level;
-    $('timebar').classList.toggle('on', spec.time > 0);
-    drawTime();
-    var h = $('hint');
-    h.classList.toggle('on', level <= 2);
+    paintShape();
+    var msg = '', prev = level > 1 ? getSpec(level - 1).shape : null;
+    if (level <= 2) msg = 'Apagá todas las luces. Al tocar una, cambian ella y sus vecinas.';
+    else if (prev && prev !== spec.shape) msg = '¡Cambió la forma! Ahora cada toque cambia ' + SHAPE_NAMES[spec.shape] + '.';
+    showMsg(msg, false);
+    if (msg) later(function () { if (state && state.used === 0) showMsg('', false); }, 5200);
     updateHUD();
   }
 
-  function makeTile(p, delay) {
-    var el = document.createElement('div');
-    el.className = 'tile d' + p.d + (delay !== undefined ? ' pop' : '');
-    if (delay) el.style.animationDelay = delay + 'ms';
-    el.innerHTML = ICON_ARROW;
-    el.dataset.id = p.id;
-    p.el = el;
-    boardEl.appendChild(el);
-    placeTile(p);
-    if (delay !== undefined) el.addEventListener('animationend', function () { el.classList.remove('pop'); el.style.animationDelay = ''; }, { once: true });
-  }
-  function tx(p) { return pad + p.x * (cell + gap); }
-  function ty(p) { return pad + p.y * (cell + gap); }
-  function placeTile(p) {
-    if (!p.el) return;
-    p.el.style.width = p.el.style.height = cell + 'px';
-    p.el.style.transform = 'translate(' + tx(p) + 'px,' + ty(p) + 'px)';
-  }
-  function positionSlots() {
-    var n = state.n;
-    boardEl.querySelectorAll('.slot').forEach(function (s) {
-      var i = +s.dataset.i, x = i % n, y = (i / n) | 0;
-      s.style.width = s.style.height = cell + 'px';
-      s.style.transform = 'translate(' + (pad + x * (cell + gap)) + 'px,' + (pad + y * (cell + gap)) + 'px)';
-    });
+  function showMsg(t, warn) { var h = $('hint'); if (t) h.textContent = t; h.classList.toggle('on', !!t); h.classList.toggle('warn', !!warn); }
+
+  function paintShape() {
+    var h = '', set = {};
+    SHAPES[state.shape].forEach(function (o) { set[(o[1] + 1) * 3 + (o[0] + 1)] = true; });
+    for (var i = 0; i < 9; i++) h += '<i class="' + (set[i] ? 'on' : '') + (i === 4 ? ' c' : '') + '"></i>';
+    $('shapeico').innerHTML = h;
   }
 
-  function layout() {
-    if (!state) return;
+  function buildBoard() {
     var n = state.n;
-    var availW = stageEl.clientWidth, availH = stageEl.clientHeight - (state.level <= 2 ? 26 : 4);
-    boardPx = Math.floor(Math.max(180, Math.min(availW, availH, 600)));
-    gap = n >= 7 ? 4 : (n >= 5 ? 5 : 7);
-    pad = n >= 7 ? 8 : 10;
-    cell = (boardPx - pad * 2 - gap * (n - 1)) / n;
-    boardEl.style.width = boardEl.style.height = boardPx + 'px';
-    positionSlots();
-    state.pieces.forEach(function (p) { if (!p.gone) placeTile(p); });
+    var availW = stageEl.clientWidth, availH = stageEl.clientHeight - 34;
+    var px = Math.floor(Math.max(180, Math.min(availW, availH, 560)));
+    var gap = n >= 6 ? 6 : 9, pad = n >= 6 ? 10 : 14;
+    boardEl.style.width = boardEl.style.height = px + 'px';
+    boardEl.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+    boardEl.style.gridTemplateRows = 'repeat(' + n + ',1fr)';
+    boardEl.style.gap = gap + 'px'; boardEl.style.padding = pad + 'px';
+    if (boardEl.dataset.n !== String(n) || boardEl.childElementCount !== n * n) {
+      boardEl.innerHTML = ''; state.lamps = [];
+      for (var i = 0; i < n * n; i++) { var d = document.createElement('div'); d.className = 'lamp'; d.dataset.i = i; boardEl.appendChild(d); }
+      boardEl.dataset.n = n;
+    }
+    state.lamps = Array.prototype.slice.call(boardEl.children);
+    state.lamps.forEach(function (el, i) { el.className = 'lamp' + (state.cells[i] ? ' on' : ''); el.style.removeProperty('--dl'); });
   }
+  function relayout() {
+    if (!state) return;
+    var n = state.n, px = Math.floor(Math.max(180, Math.min(stageEl.clientWidth, stageEl.clientHeight - 34, 560)));
+    boardEl.style.width = boardEl.style.height = px + 'px';
+  }
+
+  function lit() { return state.cells.reduce(function (a, b) { return a + b; }, 0); }
+
+  function paintLamp(i) { var el = state.lamps[i]; if (el) el.classList.toggle('on', !!state.cells[i]); }
 
   // ---------- HUD ----------
-  // Estrellas: cuántos movimientos se desperdiciaron (toques bloqueados + deshacer)
-  function waste() { return Math.max(0, state.used - (state.spec.k - state.remaining)); }
-  function starsFor() {
-    var w = waste(), sl = state.spec.slack;
-    if (w <= Math.floor(sl * 0.2)) return 3;
-    if (w <= Math.floor(sl * 0.6)) return 2;
-    return 1;
-  }
-  // ---------- reloj ----------
-  function drawTime() {
-    var sp = state.spec.time;
-    if (!sp) { $('timetxt').textContent = ''; return; }
-    var f = Math.max(0, state.timeLeft / sp), tb = $('timebar');
-    $('timefill').style.width = (f * 100) + '%';
-    $('timetxt').textContent = Math.ceil(state.timeLeft) + ' s';
-    tb.classList.toggle('warn', f < 0.35 && f >= 0.15);
-    tb.classList.toggle('danger', f < 0.15);
-  }
-  var raf = 0;
-  function tick(now) {
-    raf = requestAnimationFrame(tick);
-    if (!state || state.done || !state.started || !state.spec.time || document.hidden) { if (state) state.last = now; return; }
-    var dt = Math.min(0.25, (now - (state.last || now)) / 1000); state.last = now;
-    state.timeLeft -= dt;
-    drawTime();
-    if (state.timeLeft <= 0) { state.timeLeft = 0; drawTime(); lose('time'); }
-  }
-  function startClock() { if (!state.started) { state.started = true; state.last = performance.now(); } }
-
+  var optNow = null;
+  function recompute() { var s = solveMin(state.n, state.shape, state.cells); optNow = s ? s.opt : null; return s; }
   function updateHUD() {
-    var left = state.spec.limit - state.used;
-    $('movn').textContent = state.used + ' / ' + state.spec.limit;
-    $('moves').classList.toggle('low', left <= state.remaining + 1);
-    var s = starsFor(), html = '';
-    for (var i = 0; i < 3; i++) html += ICON_STAR.replace('<svg', '<svg class="' + (i < s ? '' : 'off') + '"');
-    $('stars').innerHTML = html;
-    var undosLeft = UNDO_MAX - state.undos;
-    $('undon').textContent = undosLeft;
-    // deshacer cuesta un movimiento: solo se permite si todavía alcanzan para terminar
-    var can = state.history.length > 0 && undosLeft > 0 && (state.spec.limit - state.used) >= state.remaining + 1 && !state.done;
-    $('undo').disabled = !can;
+    var sp = state.spec, left = sp.limit - state.used;
+    $('movn').textContent = state.used + ' / ' + sp.limit;
+    recompute();
+    var doomed = optNow === null || optNow > left;
+    $('moves').classList.toggle('low', left <= (optNow || 0) + 1);
+    // estrellas que te llevarías si terminás lo mejor posible desde acá
+    var s = doomed ? 0 : starsFor(state.used + optNow, sp.opt, sp.slack), h = '';
+    for (var i = 0; i < 3; i++) h += ICON_STAR.replace('<svg', '<svg class="' + (i < s ? '' : 'off') + '"');
+    $('stars').innerHTML = h;
+    $('undon').textContent = UNDO_MAX - state.undos;
+    $('tipn').textContent = HINT_MAX - state.hints;
+    $('undo').disabled = state.done || !state.history.length || state.undos >= UNDO_MAX;
+    $('tip').disabled = state.done || state.hints >= HINT_MAX || lit() === 0;
+    $('undo').classList.toggle('attn', !state.done && doomed && !$('undo').disabled);
+    if (!state.done && doomed) showMsg('Con lo que queda ya no llegás: deshacé o reiniciá.', true);
+    else if ($('hint').classList.contains('warn')) showMsg('', false);
   }
 
   // ---------- jugar ----------
-  function blockerOf(p) {
-    var n = state.n, cx = p.x + DX[p.d], cy = p.y + DY[p.d];
-    while (cx >= 0 && cy >= 0 && cx < n && cy < n) {
-      var o = state.occ[cy * n + cx];
-      if (o) return o;
-      cx += DX[p.d]; cy += DY[p.d];
-    }
-    return null;
+  function tap(i) {
+    if (state.done) return;
+    clearHint();
+    showMsg('', false);
+    var n = state.n, cx = i % n, cy = (i / n) | 0;
+    var eff = effectOf(n, state.shape, i);
+    applyTap(n, state.shape, state.cells, i);
+    state.used++; state.history.push(i);
+    eff.forEach(function (c) {
+      var d = Math.max(Math.abs((c % n) - cx), Math.abs(((c / n) | 0) - cy));
+      var el = state.lamps[c], delay = d * 45;
+      if (el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.72)', offset: .35 }, { transform: 'scale(1.07)', offset: .7 }, { transform: 'scale(1)' }], { duration: 300, delay: delay, easing: 'ease-out' });
+      later(function () { if (state) paintLamp(c); }, delay + 90);
+    });
+    var L = lit();
+    sfxTap(L); vib(8);
+    finishCheck(L);
   }
 
-  function nudge(p, dist) {
-    if (!p.el || !p.el.animate) return;
-    var base = 'translate(' + tx(p) + 'px,' + ty(p) + 'px)';
-    var mv = 'translate(' + (tx(p) + DX[p.d] * dist) + 'px,' + (ty(p) + DY[p.d] * dist) + 'px)';
-    var ms = 'translate(' + (tx(p) - DX[p.d] * dist * .5) + 'px,' + (ty(p) - DY[p.d] * dist * .5) + 'px)';
-    p.el.animate([{ transform: base }, { transform: mv, offset: .3 }, { transform: ms, offset: .6 }, { transform: base }],
-      { duration: 240, easing: 'ease-out' });
-  }
-  function flashBlocker(b) {
-    if (!b.el || !b.el.animate) return;
-    var base = 'translate(' + tx(b) + 'px,' + ty(b) + 'px)';
-    b.el.animate([{ transform: base + ' scale(1)', filter: 'brightness(1)' },
-                  { transform: base + ' scale(.9)', filter: 'brightness(1.5)', offset: .4 },
-                  { transform: base + ' scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
-  }
-
-  function tap(p) {
-    if (state.done || p.gone) return;
-    var b = blockerOf(p);
-    if (b) {
-      startClock();
-      state.errors++; state.used++;
-      nudge(p, Math.max(5, cell * 0.16));
-      flashBlocker(b);
-      sfxBlock(); vib(28);
-      updateHUD();
-      if (state.used >= state.spec.limit) lose('moves');
-      return;
-    }
-    startClock();
-    removePiece(p, true);
-    state.history.push(p);
-    state.used++;
-    state.remaining--;
-    sfxExit(); vib(8);
-    $('hint').classList.remove('on');
+  function finishCheck(L) {
     updateHUD();
-    if (state.remaining === 0) { state.done = true; updateHUD(); setTimeout(win, 420); }
-    else if (state.used >= state.spec.limit) lose('moves');
+    if (L === 0) { state.done = true; updateHUD(); celebrate(); return; }
+    if (state.used >= state.spec.limit) lose();
   }
 
-  function removePiece(p, animate) {
-    state.occ[p.y * state.n + p.x] = null;
-    p.gone = true;
-    var el = p.el;
-    if (!el) return;
-    if (!animate || !el.animate) { el.remove(); p.el = null; return; }
-    // cuántas casillas hasta salir del tablero
-    var n = state.n, steps = 1;
-    var cx = p.x + DX[p.d], cy = p.y + DY[p.d];
-    while (cx >= 0 && cy >= 0 && cx < n && cy < n) { steps++; cx += DX[p.d]; cy += DY[p.d]; }
-    var dist = steps * (cell + gap) + cell * 0.5;
-    var from = 'translate(' + tx(p) + 'px,' + ty(p) + 'px)';
-    var to = 'translate(' + (tx(p) + DX[p.d] * dist) + 'px,' + (ty(p) + DY[p.d] * dist) + 'px)';
-    var ms = Math.min(420, 150 + steps * 32);
-    el.style.zIndex = 5; el.style.pointerEvents = 'none';
-    el.classList.remove('pop');
-    var anim = el.animate([{ transform: from, opacity: 1 }, { transform: from + ' translate(' + (-DX[p.d] * 4) + 'px,' + (-DY[p.d] * 4) + 'px)', opacity: 1, offset: .12 },
-      { transform: to, opacity: 1, offset: .85 }, { transform: to, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
-    p.anim = anim;
-    anim.onfinish = function () { if (p.el === el) { el.remove(); p.el = null; } };
+  function celebrate() {
+    var n = state.n, last = state.history[state.history.length - 1], cx = last % n, cy = (last / n) | 0;
+    later(function () {
+      state.lamps.forEach(function (el, c) {
+        var d = Math.abs((c % n) - cx) + Math.abs(((c / n) | 0) - cy);
+        el.style.setProperty('--dl', (d * 60) + 'ms'); el.classList.add('cele');
+      });
+    }, 150);
+    later(win, 1100);
+    sfxWin(); vib([20, 30, 20]);
   }
 
   function undo() {
-    if ($('undo').disabled || !state.history.length) return;
-    var p = state.history.pop();
-    if (p.el) { try { p.anim && p.anim.cancel(); } catch (e) {} p.el.remove(); p.el = null; }
-    p.gone = false;
-    state.occ[p.y * state.n + p.x] = p;
-    state.remaining++;
-    state.undos++;
-    makeTile(p, 0);
+    if ($('undo').disabled) return;
+    clearHint();
+    var i = state.history.pop();
+    applyTap(state.n, state.shape, state.cells, i);
+    state.used--; state.undos++;
+    effectOf(state.n, state.shape, i).forEach(paintLamp);
     sfxUndo(); vib(10);
     updateHUD();
   }
 
-  function restart() {
-    sfxUndo();
-    startLevel(state.level);
+  function clearHint() { if (state.hintCell >= 0 && state.lamps[state.hintCell]) state.lamps[state.hintCell].classList.remove('hint'); state.hintCell = -1; }
+  function hint() {
+    if ($('tip').disabled) return;
+    var s = recompute() && solveMin(state.n, state.shape, state.cells);
+    if (!s || !s.taps.length) return;
+    clearHint();
+    state.hints++;
+    state.hintCell = s.taps[0];
+    state.lamps[state.hintCell].classList.add('hint');
+    sfxHint();
+    if (s.opt > state.spec.limit - state.used) showMsg('Ya no alcanzan los toques para ganar: deshacé o reiniciá.', true);
+    else showMsg('Tocá la luz marcada: es un toque de la mejor solución.', false);
+    updateHUD();
   }
 
-  // ---------- derrota ----------
-  function lose(why) {
-    if (state.done) return;
-    state.done = true; updateHUD();
-    var lvl = state.level;
-    $('wintitle').textContent = why === 'time' ? '¡Se acabó el tiempo!' : '¡Sin movimientos!';
-    $('winsub').textContent = 'Nivel ' + lvl;
-    $('bigstars').innerHTML = '';
-    $('winstats').textContent = why === 'time' ? 'Buscá rápido las flechas libres.' : 'Cada toque bloqueado gasta un movimiento.';
-    $('streakmsg').textContent = '';
-    $('next').textContent = 'Reintentar ↻';
-    $('next').dataset.mode = 'retry';
-    $('again').style.display = 'none';
-    $('win').classList.add('on');
-    tone(220, .25, 'sawtooth', .18, 110); tone(165, .35, 'sawtooth', .18, 70, .2); vib([80, 50, 80]);
+  function restart() { sfxUndo(); startLevel(state.level); }
+
+  // ---------- fin del nivel ----------
+  function lose() {
+    if (state.done) return; state.done = true; updateHUD();
+    $('wintitle').textContent = '¡Sin toques!'; $('winsub').textContent = 'Nivel ' + state.level;
+    $('bigstars').innerHTML = ''; $('winstats').textContent = 'Fijate cuál es el toque que apaga más luces y probá otra vez.';
+    $('streakmsg').textContent = ''; $('next').textContent = 'Reintentar ↻'; $('next').dataset.mode = 'retry'; $('again').style.display = 'none';
+    $('win').classList.add('on'); sfxLose(); vib([80, 50, 80]);
   }
 
-  // ---------- victoria ----------
   function win() {
-    var stars = starsFor();
-    var lvl = state.level;
+    var sp = state.spec, lvl = state.level, stars = starsFor(state.used, sp.opt, sp.slack);
     data.best[lvl] = Math.max(data.best[lvl] || 0, stars);
     if (data.level <= lvl) data.level = lvl + 1;
     var today = dayKey(), msg = '';
     if (data.lastDay !== today) {
-      data.streak = (data.lastDay === yesterdayKey()) ? (data.streak || 0) + 1 : 1;
-      data.lastDay = today;
+      data.streak = (data.lastDay === yesterdayKey()) ? (data.streak || 0) + 1 : 1; data.lastDay = today;
       msg = data.streak > 1 ? '¡Racha de ' + data.streak + ' días!' : '¡Arrancaste tu racha diaria!';
     }
-    save();
-    paintStreak();
-
+    save(); paintStreak();
     $('next').textContent = 'Siguiente nivel ▶'; $('next').dataset.mode = ''; $('again').style.display = '';
     $('wintitle').textContent = stars === 3 ? '¡Perfecto!' : (stars === 2 ? '¡Muy bien!' : '¡Nivel superado!');
     $('winsub').textContent = 'Nivel ' + lvl;
-    $('winstats').textContent = state.used + ' de ' + state.spec.limit + ' movimientos · ' + state.errors + (state.errors === 1 ? ' toque bloqueado' : ' toques bloqueados');
+    $('winstats').textContent = state.used + ' toques · lo mínimo posible era ' + sp.opt;
     $('streakmsg').textContent = msg;
-    var bs = $('bigstars'), html = '';
-    for (var i = 0; i < 3; i++) html += ICON_STAR.replace('<svg', '<svg class="' + (i < stars ? 'on' : '') + '" style="--dl:' + (250 + i * 330) + 'ms"');
-    bs.innerHTML = html;
+    var h = ''; for (var i = 0; i < 3; i++) h += ICON_STAR.replace('<svg', '<svg class="' + (i < stars ? 'on' : '') + '" style="--dl:' + (250 + i * 330) + 'ms"');
+    $('bigstars').innerHTML = h;
     $('win').classList.add('on');
-    sfxWin(); vib([30, 40, 60]);
+    vib([30, 40, 60]);
     for (var j = 0; j < stars; j++) (function (j) { setTimeout(function () { sfxStar(j); vib(12); }, 250 + j * 330 + 120); })(j);
   }
 
-  function paintStreak() {
-    var s = currentStreak();
-    $('streakn').textContent = s;
-    $('streak').classList.toggle('cold', s === 0);
-  }
+  function paintStreak() { var s = currentStreak(); $('streakn').textContent = s; $('streak').classList.toggle('cold', s === 0); }
 
   // ---------- eventos ----------
   boardEl.addEventListener('pointerdown', function (e) {
-    var t = e.target.closest ? e.target.closest('.tile') : null;
-    if (!t) return;
-    e.preventDefault();
-    audio();
-    var p = state.pieces[+t.dataset.id];
-    if (p) tap(p);
+    var t = e.target.closest ? e.target.closest('.lamp') : null; if (!t) return;
+    e.preventDefault(); audio(); tap(+t.dataset.i);
   });
   $('undo').addEventListener('click', function () { audio(); undo(); });
+  $('tip').addEventListener('click', function () { audio(); hint(); });
   $('restart').addEventListener('click', function () { audio(); restart(); });
   $('mute').addEventListener('click', function () { data.muted = !data.muted; save(); paintMute(); if (!data.muted) { audio(); tone(660, .12, 'triangle', .25); } });
   $('next').addEventListener('click', function () { audio(); startLevel(state.level + ($('next').dataset.mode === 'retry' ? 0 : 1)); });
   $('again').addEventListener('click', function () { audio(); startLevel(state.level); });
-  window.addEventListener('resize', layout);
-  if (window.ResizeObserver) new ResizeObserver(layout).observe(stageEl);
+  window.addEventListener('resize', relayout);
+  if (window.ResizeObserver) new ResizeObserver(relayout).observe(stageEl);
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
   // ---------- arranque ----------
   paintMute(); paintStreak();
   startLevel(data.level);
-  raf = requestAnimationFrame(tick);
 
-  // para pruebas automáticas (no afecta al juego)
-  window.__flechas = { get state() { return state; }, generateLevel: generateLevel, solve: solve, tap: function (id) { tap(state.pieces[id]); } };
+  window.__destellos = { get state() { return state; }, generateLevel: generateLevel, solveMin: solveMin, tap: tap };
 
-  // ---------- funcionar sin conexión ----------
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* ignorar */ });
-    });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 })();
 </script>
